@@ -2,6 +2,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
 # J1 : comptage de portes (cœur combinatoire de Sperner)
@@ -195,4 +196,70 @@ theorem doorsOf_card_mod_two (ℓ : V → ℕ) (n : ℕ) (c : Finset V) (hc : c.
         · exact h ▸ hsub v hv
       rw [this]; rfl
 
+/-- Parité de Sperner (comptage de portes) : si chaque porte `d` est dans un nombre de cellules
+de parité « 1 si `d ∈ B` (bord), 0 sinon », alors le nombre de cellules d'étiquettes `{0..n}`
+a la parité du nombre de portes du bord. -/
+theorem sperner_parity (C : Finset (Finset V)) (n : ℕ) (ℓ : V → ℕ)
+    (hC : ∀ c ∈ C, c.card = n + 1) (hℓ : ∀ c ∈ C, ∀ v ∈ c, ℓ v ≤ n) (B : Finset (Finset V))
+    (hpar : ∀ d : Finset V, d.card = n → d.image ℓ = range n →
+      (C.filter (fun c => d ⊆ c)).card % 2 = if d ∈ B then 1 else 0) :
+    (C.filter (fun c => c.image ℓ = range (n + 1))).card % 2
+      = (B.filter (fun d => d.card = n ∧ d.image ℓ = range n)).card % 2 := by
+  set D : Finset (Finset V) := C.biUnion (fun c => doorsOf ℓ n c) with hD
+  have hDdoor : ∀ d ∈ D, d.card = n ∧ d.image ℓ = range n := by
+    intro d hd
+    obtain ⟨c, _, hc⟩ := mem_biUnion.1 hd
+    simp only [doorsOf, mem_filter, mem_powersetCard] at hc
+    exact ⟨hc.1.2, hc.2⟩
+  have hdoors : ∀ c ∈ C, doorsOf ℓ n c = D.filter (fun d => d ⊆ c) := by
+    intro c hc
+    ext d
+    simp only [mem_filter]
+    constructor
+    · intro h
+      refine ⟨mem_biUnion.2 ⟨c, hc, h⟩, ?_⟩
+      simp only [doorsOf, mem_filter, mem_powersetCard] at h
+      exact h.1.1
+    · rintro ⟨hdD, hdc⟩
+      obtain ⟨h1, h2⟩ := hDdoor d hdD
+      simp only [doorsOf, mem_filter, mem_powersetCard]
+      exact ⟨⟨hdc, h1⟩, h2⟩
+  have hdouble : ∑ c ∈ C, (doorsOf ℓ n c).card = ∑ d ∈ D, (C.filter (fun c => d ⊆ c)).card := by
+    have := sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+      (s := C) (t := D) (fun c d => d ⊆ c)
+    simp only [bipartiteAbove, bipartiteBelow] at this
+    rw [← this]
+    exact sum_congr rfl (fun c hc => by rw [hdoors c hc])
+  have hL : (∑ c ∈ C, (doorsOf ℓ n c).card) % 2
+      = (C.filter (fun c => c.image ℓ = range (n + 1))).card % 2 := by
+    rw [Finset.sum_nat_mod]
+    rw [sum_congr rfl (fun c hc => doorsOf_card_mod_two ℓ n c (hC c hc) (hℓ c hc))]
+    rw [sum_boole]
+    simp
+  have hR : (∑ d ∈ D, (C.filter (fun c => d ⊆ c)).card) % 2
+      = (D.filter (fun d => d ∈ B)).card % 2 := by
+    rw [Finset.sum_nat_mod]
+    rw [sum_congr rfl (fun d hd => hpar d (hDdoor d hd).1 (hDdoor d hd).2)]
+    rw [sum_boole]
+    simp
+  have hset : D.filter (fun d => d ∈ B) = B.filter (fun d => d.card = n ∧ d.image ℓ = range n) := by
+    ext d
+    simp only [mem_filter]
+    constructor
+    · rintro ⟨hd, hB⟩
+      exact ⟨hB, hDdoor d hd⟩
+    · rintro ⟨hB, h1, h2⟩
+      refine ⟨?_, hB⟩
+      have hp := hpar d h1 h2
+      rw [if_pos hB] at hp
+      have hne : (C.filter (fun c => d ⊆ c)).Nonempty := by
+        rw [← card_pos]; omega
+      obtain ⟨c, hc⟩ := hne
+      obtain ⟨hcC, hdc⟩ := mem_filter.1 hc
+      refine mem_biUnion.2 ⟨c, hcC, ?_⟩
+      simp only [doorsOf, mem_filter, mem_powersetCard]
+      exact ⟨⟨hdc, h1⟩, h2⟩
+  rw [← hL, hdouble, hR, hset]
+
 end Kakutani
+
