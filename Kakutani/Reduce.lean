@@ -1,7 +1,7 @@
 import Kakutani.Cellina
 import Kakutani.Retract
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Convex.StdSimplex
+
 
 /-!
 # Brouwer sur un convexe compact quelconque, à partir de Brouwer sur les simplexes standard
@@ -11,9 +11,12 @@ open Set
 
 namespace Kakutani
 
-/-- Hypothèse : Brouwer sur tous les simplexes standard `stdSimplex ℝ (Fin (d+1))`. -/
+/-- Le simplexe standard à `d+1` sommets (poids positifs de somme 1). -/
+def stdS (d : ℕ) : Set (Fin (d + 1) → ℝ) := {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
+
+/-- Hypothèse : Brouwer sur tous les simplexes standard. -/
 def SimplexBrouwer : Prop :=
-  ∀ d : ℕ, BrouwerOn (E := Fin (d + 1) → ℝ) (stdSimplex ℝ (Fin (d + 1)))
+  ∀ d : ℕ, BrouwerOn (E := Fin (d + 1) → ℝ) (stdS d)
 
 theorem brouwerOn_euclid (hS : SimplexBrouwer) {d : ℕ} {X : Set (EuclideanSpace ℝ (Fin d))}
     (hc : Convex ℝ X) (hk : IsCompact X) (hne : X.Nonempty) : BrouwerOn X := by
@@ -49,7 +52,7 @@ theorem brouwerOn_euclid (hS : SimplexBrouwer) {d : ℕ} {X : Set (EuclideanSpac
     simp only [pf, jf, Fin.cases_succ]
     field_simp
     ring
-  have jmem : ∀ x ∈ X, jf x ∈ stdSimplex ℝ (Fin (d + 1)) := by
+  have jmem : ∀ x ∈ X, jf x ∈ stdS d := by
     intro x hx
     refine ⟨fun i => ?_, ?_⟩
     · refine Fin.cases ?_ (fun k => ?_) i
@@ -69,9 +72,9 @@ theorem brouwerOn_euclid (hS : SimplexBrouwer) {d : ℕ} {X : Set (EuclideanSpac
       simp only [jf, Fin.cases_zero, Fin.cases_succ]
       ring
   let F : (Fin (d + 1) → ℝ) → (Fin (d + 1) → ℝ) := fun z => jf (g (ρ (pf z)))
-  have hFc : ContinuousOn F (stdSimplex ℝ (Fin (d + 1))) :=
+  have hFc : ContinuousOn F (stdS d) :=
     jfc.comp_continuousOn (hg.comp (hρc.comp pfc).continuousOn (fun z _ => hρK _))
-  have hFm : ∀ z ∈ stdSimplex ℝ (Fin (d + 1)), F z ∈ stdSimplex ℝ (Fin (d + 1)) :=
+  have hFm : ∀ z ∈ stdS d, F z ∈ stdS d :=
     fun z _ => jmem _ (hgX _ (hρK _))
   obtain ⟨z, hz, hFz⟩ := hS d F hFc hFm
   have h1 : pf z = g (ρ (pf z)) := by
