@@ -36,3 +36,7 @@ La licence est dans `Ext/LICENSE-math-xmum-Brouwer`. Ce code cible mathlib v4.35
 lake exe cache get
 lake build Kakutani
 ```
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE) : usage personnel, recherche, enseignement ; licence de brevets incluse. Usage commercial : licence séparée, à demander (voir `LICENSE`). Le code de `Ext/` reste sous licence MIT.
