@@ -4,7 +4,7 @@
 ![Lean](https://img.shields.io/badge/Lean-v4.36.0-blue)
 ![mathlib](https://img.shields.io/badge/mathlib-v4.36.0-blue)
 ![sorry-free](https://img.shields.io/badge/sorry-0-brightgreen)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 **English** · [Français](README.md)
 
@@ -116,6 +116,6 @@ If you use this work, please cite it with the metadata in [`CITATION.cff`](CITAT
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE): personal use, research and teaching, patent licence
-included. Commercial use requires a separate licence (see [`LICENSE`](LICENSE)). The code in `Ext/`
+[Apache License 2.0](LICENSE): free use, including commercial; patent licence
+included. The code in `Ext/`
 stays under the MIT licence.
